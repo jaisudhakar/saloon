@@ -1,5 +1,5 @@
 {
-  "note": "Kling AI footage behind the scroll story. Frames are built with production/frames.py into media/<clip>/{720,1280}/NNN.webp.",
+  "note": "Kling AI footage behind the scroll story. Frames are built with production/frames.py into media/<clip>/1280/NNN.webp.",
   "clips": [
     {"name": "door", "model": "kling-video-v2_6", "seconds": 5, "first_frame": "production/frames/door.jpg", "last_frame": "production/frames/interior.jpg", "frames": 84,
      "prompt": "Glass double doors of the barbershop swing open and the camera glides inside to the empty barber chair."},

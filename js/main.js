@@ -42,15 +42,12 @@ if (reduced) {
 
 /* frame loading */
 const frames = SEG.map(s => new Array(s.n).fill(null));
-let size = 1280;
+const size = 1280;
 let loadedCount = 0;
 const totalFrames = SEG.reduce((a, s) => a + s.n, 0);
 const loadbar = $('loadbar');
 function startLoading() {
-  const portrait = innerWidth / innerHeight < .8;
-  const need = (portrait ? innerHeight * .58 * 16 / 9 : innerWidth) * Math.min(devicePixelRatio || 1, 2);
-  const slow = navigator.connection && navigator.connection.saveData;
-  size = need > 900 && !slow ? 1280 : 720;
+  // One sharp set of frames for every screen (1280 px wide).
   // Door first in order, then every other frame of the rest, then the gaps.
   const queue = [];
   SEG.forEach((s, si) => { for (let i = 0; i < s.n; i += si ? 2 : 1) queue.push([si, i]); });

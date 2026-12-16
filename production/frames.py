@@ -1,6 +1,6 @@
 """Cut a Kling clip into WebP scroll frames.
 usage: python3 frames.py <clip.mp4> <name> <t0> <t1> <count>
-writes /home/user/saloon/media/<name>/{720,1280}/NNN.webp
+writes /home/user/saloon/media/<name>/1280/NNN.webp
 """
 import os, subprocess, sys, tempfile, glob
 from PIL import Image, ImageEnhance
@@ -12,8 +12,8 @@ fps = n / (t1 - t0)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(t1 - t0), "-i", clip,
                 "-vf", f"fps={fps:.5f}", "-frames:v", str(n), f"{tmp}/%03d.png"], check=True)
 files = sorted(glob.glob(f"{tmp}/*.png"))
-total = {720: 0, 1280: 0}
-for w, q in ((720, 58), (1280, 62)):
+total = {1280: 0}
+for w, q in ((1280, 62),):
     os.makedirs(f"{out}/{w}", exist_ok=True)
     for i, f in enumerate(files):
         im = Image.open(f).convert("RGB")
