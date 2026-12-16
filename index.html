@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strand Studio salon</title>
+<meta name="claude:search" content="A demo website for a hair and beauty salon with an animated 3D salon scene: a styling chair, a bulb-lit vanity mirror, floating shears, comb and dryer on a checkered floor. The camera glides to a new view for each screen: home, services and prices, stylists and a working booking form. Deep wine and blush colours with mint accents, like a boutique salon landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0a18;--bg2:#36102300;--card:#42142b;--line:#5f2442;--ink:#fbe6e0;--mute:#e2b4ac;--blush:#f4c3bb;--mint:#5fe0c3;--mintInk:#0c2b25;--nav:64px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,5vw,56px)}
+h2{font-size:clamp(32px,3.6vw,46px)}
+h3{font-size:22px}
+p{margin:0}
+a{color:inherit}
+button,select,input{font:inherit}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+
+nav{position:fixed;inset:0 0 auto;height:var(--nav);z-index:20;display:flex;align-items:center;gap:20px;padding:0 max(4vw,16px);background:#2a0a18e6;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-family:"DM Serif Display",serif;font-size:24px;text-decoration:none;white-space:nowrap}
+.logo svg{flex:none}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{text-decoration:none;padding:10px 12px;border-radius:999px;color:var(--mute);font-weight:600;font-size:15px}
+.links a.on{color:var(--ink);background:var(--card)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--mint);color:var(--mintInk);font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--blush)}
+@media(max-width:760px){.links{display:none}nav .btn{margin-left:auto}}
+
+#stage{position:fixed;top:var(--nav);right:0;width:46vw;height:calc(100vh - var(--nav));z-index:1;pointer-events:none}
+#stage canvas{display:block;width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;transition:opacity .6s}
+.tag{position:absolute;left:0;top:0;padding:4px 10px;border-radius:999px;background:#fbe6e0;color:#2a0a18;font-size:13px;font-weight:700;white-space:nowrap;transition:opacity .4s;will-change:transform}
+.tag::before{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:#fbe6e0}
+
+main{position:relative;z-index:2;width:54vw}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px);border-bottom:1px solid var(--line);min-height:calc(100vh - var(--nav))}
+#home{padding-top:calc(var(--nav) + clamp(40px,7vw,96px));display:flex;flex-direction:column;justify-content:center;gap:24px}
+.lede{font-size:18px;color:var(--mute);max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.facts div{border-top:1px solid var(--line);padding-top:12px}
+.facts b{display:block;font-family:"DM Serif Display",serif;font-size:32px;font-weight:400;color:var(--blush)}
+.facts span{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);opacity:.85}
+.head{display:grid;gap:12px;margin-bottom:32px;max-width:36em}
+.head p{color:var(--mute)}
+
+.svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:transform .35s,box-shadow .35s;transform-style:preserve-3d}
+.card:hover{box-shadow:0 18px 40px #0007}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.card li{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.card li:last-child{border:0;padding:0}
+.card li em{font-style:normal;color:var(--blush);font-weight:700;white-space:nowrap}
+.card li small{display:block;color:var(--mute);font-size:13px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--blush);display:grid;place-items:center;flex:none}
+
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.person{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.person svg{flex:none;border-radius:50%}
+.person p{color:var(--mute);font-size:14px}
+.person .free{color:var(--mint);font-weight:700;font-size:14px;margin-top:4px}
+
+form{display:grid;gap:22px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px}
+legend{font-weight:700;margin-bottom:10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--blush);color:#2a0a18;border-color:var(--blush);font-weight:700}
+.chips button:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.chips.days button{display:grid;place-items:center;line-height:1.15;padding:6px 14px;min-width:64px}
+.chips.days small{font-size:13px;color:inherit;opacity:.8}
+select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;width:100%}
+.sum{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--blush);color:#2a0a18;border-radius:18px;padding:18px 20px}
+.sum b{font-family:"DM Serif Display",serif;font-size:30px;font-weight:400}
+.sum .btn{background:#2a0a18;color:var(--ink)}
+#done{display:none;background:var(--mint);color:var(--mintInk);border-radius:18px;padding:18px 20px}
+#done.show{display:block}
+
+footer{position:relative;z-index:5;background:#1a0610;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding:48px max(5vw,16px)}
+footer h3{margin-bottom:8px}
+footer p{color:var(--mute);font-size:15px}
+
+@media(max-width:960px){
+ #stage{position:absolute;top:var(--nav);left:0;width:100%;height:54vh}
+ main{width:100%}
+ #home{padding-top:calc(var(--nav) + 54vh + 24px);min-height:auto}
+ .band{min-height:auto}
+}
+@media(max-width:560px){.svc,.team{grid-template-columns:minmax(0,1fr)}.facts b{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<nav>
+ <a class="logo" href="#home" aria-label="Strand Studio home">
+  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="8" cy="22" r="5" fill="none" stroke="#5fe0c3" stroke-width="2.4"/><circle cx="22" cy="22" r="5" fill="none" stroke="#5fe0c3" stroke-width="2.4"/><path d="M11 18 24 3M19 18 6 3" stroke="#f4c3bb" stroke-width="2.6" stroke-linecap="round"/></svg>
+  Strand Studio
+ </a>
+ <div class="links">
+  <a href="#home" data-s="home">Home</a>
+  <a href="#services" data-s="services">Services</a>
+  <a href="#stylists" data-s="stylists">Stylists</a>
+  <a href="#book" data-s="book">Book</a>
+ </div>
+ <a class="btn" href="#book">Book a chair</a>
+</nav>
+
+<div id="stage" aria-hidden="true"><div id="load">Setting up the salon…</div></div>
+
+<main>
+ <section class="band" id="home" data-s="home">
+  <h1>Hair, colour and care, one chair at a time</h1>
+  <p class="lede">A neighbourhood salon for cuts, colour, keratin and bridal styling. Book a stylist, pick a slot and walk straight to your chair.</p>
+  <div class="row">
+   <a class="btn" href="#book">Book an appointment</a>
+   <a class="btn ghost" href="#services">See services and prices</a>
+  </div>
+  <div class="facts">
+   <div><b>10–8</b><span>Open Tuesday to Sunday</span></div>
+   <div><b>4</b><span>Styling chairs</span></div>
+   <div><b>₹450</b><span>Haircuts from</span></div>
+  </div>
+  <p class="note">Sample salon: names, prices and times are placeholders for this demo.</p>
+ </section>
+
+ <section class="band" id="services" data-s="services">
+  <div class="head">
+   <h2>Services and prices</h2>
+   <p>Every visit starts with a short consultation at the mirror. Prices include wash and blow-dry.</p>
+  </div>
+  <div class="svc" id="svcList"></div>
+ </section>
+
+ <section class="band" id="stylists" data-s="stylists">
+  <div class="head">
+   <h2>Your stylists</h2>
+   <p>Pick someone by what they do best, or let the front desk match you.</p>
+  </div>
+  <div class="team" id="team"></div>
+ </section>
+
+ <section class="band" id="book" data-s="book">
+  <div class="head">
+   <h2>Book a chair</h2>
+   <p>Choose a service, a stylist and a time. You will see the total before you confirm.</p>
+  </div>
+  <form id="form" novalidate>
+   <fieldset>
+    <legend>Service</legend>
+    <select id="fSvc" aria-label="Service"></select>
+   </fieldset>
+   <fieldset>
+    <legend>Stylist</legend>
+    <div class="chips" id="fSty"></div>
+   </fieldset>
+   <fieldset>
+    <legend>Day</legend>
+    <div class="chips days" id="fDay"></div>
+   </fieldset>
+   <fieldset>
+    <legend>Time</legend>
+    <div class="chips" id="fTime"></div>
+   </fieldset>
+   <div class="sum">
+    <div><div id="sumTxt">Choose a time</div><b id="sumPrice">₹0</b></div>
+    <button class="btn" id="fGo" type="submit">Confirm booking</button>
+   </div>
+   <div id="done" role="status"></div>
+  </form>
+ </section>
+</main>
+
+<footer>
+ <div><h3>Strand Studio</h3><p>Demo salon website with a live 3D scene.</p></div>
+ <div><h3>Visit</h3><p>12 Example Road, Ground floor<br>Tuesday to Sunday, 10:00–20:00</p></div>
+ <div><h3>Call or message</h3><p>+91 555 010 2030<br>hello@strand.example</p></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ---------- content ---------- */
+const ICONS={
+ cut:'<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3.2" fill="none" stroke="#2a0a18" stroke-width="2"/><circle cx="18" cy="18" r="3.2" fill="none" stroke="#2a0a18" stroke-width="2"/><path d="M8 15.5 19 3M16 15.5 5 3" stroke="#2a0a18" stroke-width="2" stroke-linecap="round"/></svg>',
+ colour:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 20c2-1 3-3 3-6l7-7 3 3-7 7c-3 0-5 1-6 3Z" fill="#2a0a18"/><path d="m14 7 3-3 3 3-3 3" fill="none" stroke="#2a0a18" stroke-width="2"/></svg>',
+ care:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z" fill="#2a0a18"/></svg>',
+ bridal:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="m12 3 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.3 6.8 19l1-5.8L3.5 9.2l5.9-.8Z" fill="#2a0a18"/></svg>'
+};
+const SVC=[
+ {k:'cut',t:'Cut and style',items:[['Women’s haircut','45 min',900],['Men’s haircut','30 min',450],['Kids’ haircut','25 min',350],['Beard shape-up','20 min',250]]},
+ {k:'colour',t:'Colour',items:[['Root touch-up','60 min',1500],['Global colour','90 min',2800],['Balayage','150 min',5500],['Highlights','120 min',4200]]},
+ {k:'care',t:'Treatments',items:[['Hair spa','45 min',1200],['Keratin smoothing','180 min',6500],['Scalp detox','40 min',1100],['Head massage','20 min',400]]},
+ {k:'bridal',t:'Occasions',items:[['Party blow-out','40 min',800],['Bridal hair','120 min',7500],['Saree draping','30 min',900],['Groom package','90 min',3500]]}
+];
+const TEAM=[
+ {n:'Anika',r:'Colour and balayage',c:'#f4c3bb',h:'#3b1a10'},
+ {n:'Rohan',r:'Men’s cuts and beards',c:'#5fe0c3',h:'#1d1410'},
+ {n:'Meera',r:'Bridal and occasion hair',c:'#ffd98a',h:'#2a1208'},
+ {n:'Farhan',r:'Keratin and hair spa',c:'#c9b8ff',h:'#120a08'}
+];
+const rupee=n=>'₹'+n.toLocaleString('en-IN');
+const flat=SVC.flatMap(g=>g.items.map(i=>({name:i[0],dur:i[1],price:i[2]})));
+
+document.getElementById('svcList').innerHTML=SVC.map(g=>`<article class="card"><div class="top"><h3>${g.t}</h3><span class="ico">${ICONS[g.k]}</span></div><ul>${g.items.map(i=>`<li><span>${i[0]}<small>${i[1]}</small></span><em>${rupee(i[2])}</em></li>`).join('')}</ul></article>`).join('');
+
+const face=p=>`<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="${p.c}"/><ellipse cx="32" cy="60" rx="20" ry="12" fill="#2a0a18"/><circle cx="32" cy="32" r="13" fill="#c98a6a"/><path d="M18 32c0-11 6-17 14-17s14 6 14 17c-4-6-9-8-14-8s-10 2-14 8Z" fill="${p.h}"/></svg>`;
+const slotsFree=(i)=>['Today 2:30 pm','Today 5:00 pm','Tomorrow 11:00 am','Tomorrow 1:30 pm'][i];
+document.getElementById('team').innerHTML=TEAM.map((p,i)=>`<div class="person">${face(p)}<div><h3>${p.n}</h3><p>${p.r}</p><p class="free">Next free: ${slotsFree(i)}</p></div></div>`).join('');
+
+/* ---------- booking ---------- */
+const st={svc:0,sty:0,day:0,time:null};
+const fSvc=document.getElementById('fSvc'),fSty=document.getElementById('fSty'),fDay=document.getElementById('fDay'),fTime=document.getElementById('fTime');
+fSvc.innerHTML=flat.map((s,i)=>`<option value="${i}">${s.name} · ${s.dur} · ${rupee(s.price)}</option>`).join('');
+const today=new Date();
+const days=[...Array(7)].map((_,i)=>{const d=new Date(today.getFullYear(),today.getMonth(),today.getDate()+i);return d});
+const TIMES=['10:00','11:00','12:00','13:30','14:30','15:30','16:30','17:30','18:30','19:00'];
+const taken=(d,t,s)=>((d*7+t*3+s*5)%4)===0;
+const fmtDay=d=>d.toLocaleDateString('en-IN',{weekday:'short'});
+const fmtLong=d=>d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+const chip=(on,html,i,dis)=>`<button type="button" data-i="${i}" aria-pressed="${on}"${dis?' disabled':''}>${html}</button>`;
+function draw(){
+ fSty.innerHTML=TEAM.map((p,i)=>chip(st.sty===i,p.n,i)).join('');
+ fDay.innerHTML=days.map((d,i)=>chip(st.day===i,`${i?fmtDay(d):'Today'}<small>${d.getDate()}</small>`,i,d.getDay()===1)).join('');
+ fTime.innerHTML=TIMES.map((t,i)=>chip(st.time===i,t,i,taken(st.day,i,st.sty))).join('');
+ const s=flat[st.svc];
+ document.getElementById('sumTxt').textContent=st.time===null?`${s.name} with ${TEAM[st.sty].n} · choose a time`:`${s.name} with ${TEAM[st.sty].n} · ${fmtLong(days[st.day])}, ${TIMES[st.time]}`;
+ document.getElementById('sumPrice').textContent=rupee(s.price);
+}
+if(days[0].getDay()===1)st.day=1;
+fSvc.onchange=()=>{st.svc=+fSvc.value;draw()};
+fSty.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.sty=+b.dataset.i;st.time=null;draw()};
+fDay.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.day=+b.dataset.i;st.time=null;draw()};
+fTime.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.time=+b.dataset.i;draw()};
+document.getElementById('form').onsubmit=e=>{
+ e.preventDefault();
+ const done=document.getElementById('done');
+ if(st.time===null){done.textContent='Pick a time slot first.';done.classList.add('show');return}
+ done.textContent=`Held for you: ${flat[st.svc].name} with ${TEAM[st.sty].n}, ${fmtLong(days[st.day])} at ${TIMES[st.time]}. This is a demo, so no booking was sent.`;
+ done.classList.add('show');
+};
+draw();
+
+/* ---------- card tilt ---------- */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!still)document.querySelectorAll('.card').forEach(c=>{
+ c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*8}deg) rotateY(${x*8}deg) translateZ(6px)`};
+ c.onpointerleave=()=>{c.style.transform=''};
+});
+
+/* ---------- section tracking ---------- */
+let section='home';
+const navLinks=[...document.querySelectorAll('.links a')];
+const secObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){section=e.target.dataset.s;navLinks.forEach(a=>a.classList.toggle('on',a.dataset.s===section))}})},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('main section').forEach(s=>secObs.observe(s));
+
+/* ---------- 3D salon ---------- */
+const stage=document.getElementById('stage');
+if(window.THREE){
+ const T=THREE;
+ const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.outputEncoding=T.sRGBEncoding;
+ stage.prepend(renderer.domElement);
+ const scene=new T.Scene();
+ scene.fog=new T.Fog(0x2a0a18,12,24);
+ const cam=new T.PerspectiveCamera(38,1,.1,60);
+
+ scene.add(new T.HemisphereLight(0xffe6ee,0x3a0f22,.75));
+ const key=new T.DirectionalLight(0xfff1e8,1.1);key.position.set(4,8,5);key.castShadow=true;
+ key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5});
+ scene.add(key);
+ const warm=new T.PointLight(0xffc27a,1.2,9);warm.position.set(0,2.4,-1.2);scene.add(warm);
+ const rim=new T.PointLight(0x5fe0c3,.9,10);rim.position.set(-4,3,2);scene.add(rim);
+
+ const M=(c,r=.5,m=0,e)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e||0});
+ const leather=M(0xf4c3bb,.45),chrome=M(0xdfe6ee,.18,1),dark=M(0x1d0711,.6),brass=M(0xd8a85a,.3,.85),mintM=M(0x5fe0c3,.35,.1),white=M(0xfff6f2,.5);
+ const mesh=(g,m,cast=true)=>{const o=new T.Mesh(g,m);o.castShadow=cast;o.receiveShadow=true;return o};
+ const rbox=(w,h,d,r)=>{
+  const s=new T.Shape(),x=-w/2+r,y=-h/2+r,W=w-2*r,H=h-2*r;
+  s.moveTo(x,y-r);s.lineTo(x+W,y-r);s.quadraticCurveTo(x+W+r,y-r,x+W+r,y);s.lineTo(x+W+r,y+H);s.quadraticCurveTo(x+W+r,y+H+r,x+W,y+H+r);s.lineTo(x,y+H+r);s.quadraticCurveTo(x-r,y+H+r,x-r,y+H);s.lineTo(x-r,y);s.quadraticCurveTo(x-r,y-r,x,y-r);
+  const g=new T.ExtrudeGeometry(s,{depth:Math.max(d-2*r,.001),bevelEnabled:true,bevelSize:r,bevelThickness:r,bevelSegments:4,curveSegments:8});
+  g.center();return g;
+ };
+
+ /* floor: checkered disc */
+ const cv=document.createElement('canvas');cv.width=cv.height=512;const cx=cv.getContext('2d');
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){cx.fillStyle=(i+j)%2?'#1d0711':'#f6dcd5';cx.fillRect(i*64,j*64,64,64)}
+ const tex=new T.CanvasTexture(cv);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(2,2);tex.encoding=T.sRGBEncoding;
+ const floor=mesh(new T.CylinderGeometry(4.2,4.2,.16,64),new T.MeshStandardMaterial({map:tex,roughness:.35}),false);floor.position.y=-.08;scene.add(floor);
+ const ring=mesh(new T.TorusGeometry(4.2,.06,12,96),brass,false);ring.rotation.x=Math.PI/2;scene.add(ring);
+
+ /* styling chair */
+ const chair=new T.Group();scene.add(chair);
+ const base=mesh(new T.CylinderGeometry(.75,.85,.12,48),chrome);base.position.y=.06;chair.add(base);
+ const pump=mesh(new T.CylinderGeometry(.1,.14,.7,24),chrome);pump.position.y=.45;chair.add(pump);
+ const pedal=mesh(rbox(.3,.05,.12,.02),dark);pedal.position.set(.45,.16,.25);pedal.rotation.y=-.6;chair.add(pedal);
+ const upper=new T.Group();upper.position.y=.82;chair.add(upper);
+ const seat=mesh(rbox(1.1,.28,1,.12),leather);seat.position.y=.12;upper.add(seat);
+ const back=mesh(rbox(1.05,1.15,.24,.1),leather);back.position.set(0,.85,-.42);back.rotation.x=-.12;upper.add(back);
+ const head=mesh(rbox(.5,.22,.16,.08),leather);head.position.set(0,1.58,-.53);upper.add(head);
+ const hpole=mesh(new T.CylinderGeometry(.025,.025,.3,12),chrome);hpole.position.set(0,1.42,-.55);upper.add(hpole);
+ for(const sx of[-1,1]){
+  const arm=mesh(rbox(.16,.14,.9,.06),leather);arm.position.set(sx*.62,.55,-.02);upper.add(arm);
+  const post=mesh(rbox(.08,.42,.08,.03),chrome);post.position.set(sx*.62,.3,.3);upper.add(post);
+  const post2=post.clone();post2.position.z=-.3;upper.add(post2);
+ }
+ const foot=mesh(rbox(.9,.06,.3,.02),chrome);foot.position.set(0,-.38,.78);upper.add(foot);
+ const fbar=mesh(new T.CylinderGeometry(.03,.03,.55,12),chrome);fbar.position.set(0,-.15,.62);fbar.rotation.x=.8;upper.add(fbar);
+ /* tufting buttons on backrest */
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){const b=mesh(new T.SphereGeometry(.03,10,8),M(0xd99a90,.4));b.position.set((i-1)*.3,.62+j*.38,-.29-j*.045);upper.add(b)}
+
+ /* vanity mirror with bulbs */
+ const mirror=new T.Group();mirror.position.set(0,0,-1.9);scene.add(mirror);
+ const arch=(w,h)=>{const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w/2);s.absarc(0,h-w/2,w/2,0,Math.PI,false);s.lineTo(-w/2,0);return s};
+ const mframe=mesh(new T.ExtrudeGeometry(arch(2.1,3.4),{depth:.12,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,curveSegments:32}),brass);mframe.position.y=.3;mirror.add(mframe);
+ const glassM=new T.MeshStandardMaterial({color:0x9fb6c4,roughness:.08,metalness:.9,emissive:0x2a3d48,emissiveIntensity:.6});
+ const glass=mesh(new T.ShapeGeometry(arch(1.8,3.15),32),glassM,false);glass.position.set(0,.42,.16);mirror.add(glass);
+ const shine=new T.Mesh(new T.PlaneGeometry(.18,2.4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12}));shine.position.set(-.35,1.9,.17);shine.rotation.z=-.35;mirror.add(shine);
+ const bulbs=[];const bulbG=new T.SphereGeometry(.07,16,12);
+ const path=[];for(let i=0;i<=4;i++)path.push([-1.05,.55+i*.55]);for(let i=1;i<6;i++){const a=Math.PI-i*Math.PI/6;path.push([Math.cos(a)*1.05,2.95+Math.sin(a)*1.05])}for(let i=4;i>=0;i--)path.push([1.05,.55+i*.55]);
+ path.forEach(([x,y],i)=>{const b=new T.Mesh(bulbG,new T.MeshStandardMaterial({color:0xfff2d6,emissive:0xffc27a,emissiveIntensity:0}));b.position.set(x,y+.3,.2);b.userData.i=i;mirror.add(b);bulbs.push(b)});
+ const counter=mesh(rbox(2.6,.12,.6,.04),white);counter.position.set(0,1.15,.3);mirror.add(counter);
+ const cleg=mesh(rbox(2.4,1.1,.5,.04),dark);cleg.position.set(0,.55,.25);mirror.add(cleg);
+ /* products on counter */
+ [[-.9,.28,0xf4c3bb],[-.7,.2,0x5fe0c3],[.85,.32,0xffd98a],[1.02,.22,0xf4c3bb]].forEach(([x,h,c])=>{const p=mesh(new T.CylinderGeometry(.07,.08,h,20),M(c,.3));p.position.set(x,1.21+h/2,.32);mirror.add(p);const cap=mesh(new T.CylinderGeometry(.04,.04,.06,12),dark);cap.position.set(x,1.24+h,.32);mirror.add(cap)});
+
+ /* floating tools */
+ const tools=[];
+ const scissors=new T.Group();
+ const bladeShape=new T.Shape();bladeShape.moveTo(0,-.05);bladeShape.lineTo(1.05,-.01);bladeShape.lineTo(1.1,0);bladeShape.lineTo(0,.07);bladeShape.lineTo(-.1,.02);
+ const bladeG=new T.ExtrudeGeometry(bladeShape,{depth:.025,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2});
+ const halves=[];
+ for(const s of[1,-1]){
+  const h=new T.Group();
+  const bl=mesh(bladeG,chrome);bl.position.z=s>0?0:-.035;h.add(bl);
+  const arm=mesh(new T.CylinderGeometry(.03,.03,.38,10),chrome);arm.rotation.z=Math.PI/2;arm.position.set(-.27,0,s>0?.012:-.022);h.add(arm);
+  const loop=mesh(new T.TorusGeometry(.13,.035,12,32),s>0?mintM:M(0xf4c3bb,.4));loop.position.set(-.55,0,s>0?.012:-.022);h.add(loop);
+  scissors.add(h);halves.push([h,s]);
+ }
+ const pivot=mesh(new T.CylinderGeometry(.04,.04,.09,16),brass);pivot.rotation.x=Math.PI/2;scissors.add(pivot);
+ scissors.position.set(1.5,2.4,.6);scissors.scale.setScalar(.9);scene.add(scissors);tools.push({o:scissors,base:scissors.position.clone(),ph:0,spin:.4,label:'Shears'});
+
+ const comb=new T.Group();
+ const spine=mesh(rbox(1,.12,.04,.02),M(0x1d0711,.45));comb.add(spine);
+ for(let i=0;i<22;i++){const t=mesh(new T.BoxGeometry(.018,.2,.03),M(0x1d0711,.45),false);t.position.set(-.45+i*.043,-.15,0);comb.add(t)}
+ comb.position.set(-1.7,2.6,.8);comb.rotation.z=.3;scene.add(comb);tools.push({o:comb,base:comb.position.clone(),ph:1.7,spin:-.3});
+
+ const dryer=new T.Group();
+ const body=mesh(new T.CylinderGeometry(.2,.2,.75,32),mintM);body.rotation.z=Math.PI/2;dryer.add(body);
+ const nose=mesh(new T.CylinderGeometry(.13,.19,.25,32),dark);nose.rotation.z=Math.PI/2;nose.position.x=.5;dryer.add(nose);
+ const grill=mesh(new T.TorusGeometry(.17,.03,10,32),chrome);grill.rotation.y=Math.PI/2;grill.position.x=-.38;dryer.add(grill);
+ const handle=mesh(rbox(.14,.55,.16,.05),mintM);handle.position.set(-.08,-.36,0);handle.rotation.z=-.25;dryer.add(handle);
+ const cord=mesh(new T.TorusGeometry(.12,.015,8,24,Math.PI*1.2),dark);cord.position.set(-.18,-.72,0);dryer.add(cord);
+ dryer.position.set(1.9,1.2,1.4);dryer.rotation.y=-.6;scene.add(dryer);tools.push({o:dryer,base:dryer.position.clone(),ph:3.1,spin:.25,label:'Dryer'});
+
+ const spray=new T.Group();
+ const bot=mesh(new T.CylinderGeometry(.16,.18,.6,28),M(0xf4c3bb,.25,.1));spray.add(bot);
+ const neck=mesh(new T.CylinderGeometry(.08,.12,.14,20),white);neck.position.y=.37;spray.add(neck);
+ const trig=mesh(rbox(.22,.12,.1,.03),white);trig.position.set(.07,.5,0);spray.add(trig);
+ spray.position.set(-1.9,1.1,1.2);scene.add(spray);tools.push({o:spray,base:spray.position.clone(),ph:4.4,spin:.35});
+
+ /* sparkles */
+ const N=140,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const r=1.5+Math.random()*3.2,a=Math.random()*Math.PI*2;pos.set([Math.cos(a)*r,Math.random()*4.5,Math.sin(a)*r],i*3)}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+ const sparks=new T.Points(pg,new T.PointsMaterial({color:0xffe0d8,size:.045,transparent:true,opacity:.8,depthWrite:false}));scene.add(sparks);
+
+ /* labels pinned to objects */
+ const tags=[['Styling chair',chair,new T.Vector3(-.75,1.9,.3)],['Vanity mirror',mirror,new T.Vector3(-.9,3.9,.2)],['Shears',scissors,new T.Vector3(0,.35,0)],['Dryer',dryer,new T.Vector3(0,.45,0)]].map(([txt,o,off])=>{const el=document.createElement('div');el.className='tag';el.textContent=txt;stage.appendChild(el);return{el,o,off}});
+
+ /* camera presets per screen */
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ const SHOTS={home:[V(4.6,3,6.6),V(0,1.5,-.3)],services:[V(3.2,2.7,3.4),V(1.3,2.1,.4)],stylists:[V(-3.6,2.4,3.4),V(0,1.9,-1.4)],book:[V(.2,7.6,5.2),V(0,.7,0)]};
+ const camPos=SHOTS.home[0].clone(),camLook=SHOTS.home[1].clone();
+ let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+ const mobile=matchMedia('(max-width:960px)');
+
+ const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.9?48:38;cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(size);ro.observe(stage);size();
+
+ const clock=new T.Clock();let shown=false;const v=new T.Vector3();
+ function frame(){
+  const t=still?2.4:clock.getElapsedTime();
+  const shot=SHOTS[mobile.matches?'home':section]||SHOTS.home;
+  const k=still?1:.045;
+  camPos.lerp(shot[0],k);camLook.lerp(shot[1],k);
+  const orbit=mobile.matches&&!still?Math.sin(t*.25)*.6:0;
+  cam.position.set(camPos.x+mx*.8+orbit,camPos.y-my*.5,camPos.z);cam.lookAt(camLook);
+  upper.rotation.y=Math.sin(t*.5)*.45;
+  halves.forEach(([h,s])=>{h.rotation.z=s*(.12+Math.max(0,Math.sin(t*3))*.22)});
+  tools.forEach(o=>{o.o.position.y=o.base.y+Math.sin(t*1.2+o.ph)*.12;o.o.rotation.y+= still?0:o.spin*.01});
+  bulbs.forEach(b=>{const on=Math.min(1,Math.max(0,t*6-b.userData.i*.3));b.material.emissiveIntensity=on*(1.6+Math.sin(t*2+b.userData.i)*.15)});
+  warm.intensity=1.2*Math.min(1,t/2);
+  sparks.rotation.y=t*.04;
+  renderer.render(scene,cam);
+  const w=stage.clientWidth,h=stage.clientHeight;
+  tags.forEach(g=>{g.o.localToWorld(v.copy(g.off));v.project(cam);const vis=v.z<1&&Math.abs(v.x)<.92&&v.y<.92&&v.y>-.9&&(section==='home'||mobile.matches);g.el.style.opacity=vis?1:0;g.el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-150%)`});
+  if(!shown){shown=true;const l=document.getElementById('load');l.style.opacity=0;setTimeout(()=>l.remove(),700)}
+  if(!still)requestAnimationFrame(frame);
+ }
+ frame();
+ if(still){addEventListener('resize',()=>requestAnimationFrame(frame));secObs.takeRecords();setInterval(frame,600)}
+}else{document.getElementById('load').textContent='3D scene could not load.'}
+}
+</script>
+</body>
+</html>
