@@ -21,6 +21,7 @@
  </a>
  <div class="links">
   <a href="#top" data-s="story">Your visit</a>
+  <a href="#styles" data-s="styles">Styles</a>
   <a href="#services" data-s="services">Services</a>
   <a href="#kit" data-s="kit">The studio</a>
   <a href="#book" data-s="book">Book</a>
@@ -51,20 +52,25 @@
     <article class="cap" data-c="1">
      <p class="num">01 · About 5 min</p>
      <h2>Take the chair</h2>
-     <p>Tell us the look you want. We drape you, check your hair and agree on the cut before the scissors come out.</p>
+     <p>Walk in, and your barber spins the chair round for you. Sit back while the cape goes on.</p>
     </article>
     <article class="cap" data-c="2">
-     <p class="num">02 · About 25 min</p>
+     <p class="num">02 · Pick your style</p>
+     <h2>Choose the look</h2>
+     <p>Flick through the style book together. Fade, crop, pompadour or something of your own.</p>
+    </article>
+    <article class="cap" data-c="3">
+     <p class="num">03 · About 25 min</p>
      <h2>The cut</h2>
      <p>Clippers for the fade, scissors on top, and every side checked as we go.</p>
     </article>
-    <article class="cap" data-c="3">
-     <p class="num">03 · About 10 min</p>
+    <article class="cap" data-c="4">
+     <p class="num">04 · About 10 min</p>
      <h2>The finish</h2>
      <p>A light mist, product worked in and the shape set with the dryer.</p>
     </article>
-    <article class="cap" data-c="4">
-     <p class="num">04 · Mirror check</p>
+    <article class="cap" data-c="5">
+     <p class="num">05 · Mirror check</p>
      <h2>The reveal</h2>
      <p>If anything is off, we fix it there and then. Then you are good to go.</p>
      <a class="btn" href="#book">Book your chair</a>
@@ -73,9 +79,10 @@
 
    <ol class="rail" id="rail" aria-label="Steps of your visit">
     <li data-r="1"><i></i><span>Take the chair</span></li>
-    <li data-r="2"><i></i><span>The cut</span></li>
-    <li data-r="3"><i></i><span>The finish</span></li>
-    <li data-r="4"><i></i><span>The reveal</span></li>
+    <li data-r="2"><i></i><span>Pick your style</span></li>
+    <li data-r="3"><i></i><span>The cut</span></li>
+    <li data-r="4"><i></i><span>The finish</span></li>
+    <li data-r="5"><i></i><span>The reveal</span></li>
    </ol>
    <div class="loadbar" id="loadbar" aria-hidden="true"><i></i></div>
   </div>
@@ -83,6 +90,28 @@
 
  <!-- Shown instead of the scroll scene when reduced motion is on -->
  <section class="still-story" id="stillStory" aria-label="Your visit" hidden></section>
+
+ <section class="band" id="styles" data-s="styles">
+  <div class="wrap">
+   <div class="head">
+    <h2>Choose your style</h2>
+    <p>Pick a cut to see it, then book it. Your barber fine-tunes it to your hair and face shape.</p>
+   </div>
+   <div class="picker">
+    <figure class="preview" id="preview">
+     <div class="pv"><img id="pvImg" src="assets/styles/skin-fade.webp" alt="" width="640" height="640"></div>
+     <figcaption>
+      <p class="num" id="pvTag">Most booked</p>
+      <h3 id="pvName">Skin fade</h3>
+      <p id="pvText"></p>
+      <div class="meta"><span id="pvTime"></span><b id="pvPrice"></b></div>
+      <a class="btn" href="#book" id="pvBook">Book this style</a>
+     </figcaption>
+    </figure>
+    <div class="grid" id="styleGrid" role="radiogroup" aria-label="Hairstyles"></div>
+   </div>
+  </div>
+ </section>
 
  <section class="band" id="services" data-s="services">
   <div class="wrap">

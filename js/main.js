@@ -12,7 +12,8 @@ const asset = n => `assets/${n}.webp`;
    sh = push the picture right on wide screens so the caption has room. */
 const SEG = [
   { k: 'door',   n: 84, w: 1.5, fx: .50, sh: 0 },
-  { k: 'sit',    n: 72, w: 1.4, fx: .50, fx2: .62, sh: 0 },
+  { k: 'sit',    n: 84, w: 1.6, fx: .46, fx2: .6, sh: 0 },
+  { k: 'choose', n: 72, w: 1.2, fx: .6, sh: 0 },
   { k: 'cut',    n: 60, w: 1.1, fx: .44, sh: .16 },
   { k: 'spray',  n: 36, w: .75, fx: .44, sh: .16 },
   { k: 'reveal', n: 44, w: .9,  fx: .52, sh: .12 }
@@ -32,7 +33,7 @@ if (reduced) {
   story.hidden = true;
   const ss = $('stillStory');
   ss.hidden = false;
-  const last = { door: 83, sit: 44, cut: 59, spray: 35, reveal: 43 };
+  const last = { door: 83, sit: 83, choose: 71, cut: 59, spray: 35, reveal: 43 };
   ss.innerHTML = `<div class="intro-still"><p class="kicker">Men's barber studio</p><h1>Crown <span class="gold">Cuts</span></h1><p class="lede">Sharp cuts, clean fades and proper beard work.</p></div>` +
     SEG.map((s, i) => `<figure><img src="media/${s.k}/1280/${pad(last[s.k])}.webp" alt="" loading="lazy"><figcaption>${caps[i].innerHTML}</figcaption></figure>`).join('');
   ss.dataset.s = 'story';
@@ -168,8 +169,7 @@ function overlay(L) {
 
   let c = L.si;
   if (L.si === 0 && L.t < .35) c = -1;
-  if (L.si === 3 || L.si === 4) c = L.si;
-  if (c !== lastCap) {
+    if (c !== lastCap) {
     caps.forEach((el, i) => el.classList.toggle('on', i === c));
     lastCap = c;
   }
@@ -229,6 +229,15 @@ const SVC = [
   { t: 'Hair care', img: 'shampoo-chair', items: [['Hair wash and style', '20 min', 149], ['Hair spa', '40 min', 699], ['Anti-dandruff treatment', '45 min', 899], ['Head massage', '20 min', 249]] },
   { t: 'Colour and grooming', img: 'products', items: [['Hair colour', '60 min', 999], ['Beard colour', '30 min', 399], ['Charcoal face cleanup', '30 min', 499], ['Groom package', '120 min', 2499]] }
 ];
+function flatSvc() { return SVC.flatMap(g => g.items.map(i => ({ name: i[0], dur: i[1], price: i[2] }))); }
+const STYLES = [
+  { k: 'skin-fade', n: 'Skin fade', tag: 'Most booked', svc: 'Skin fade', t: 'Faded right down to the skin at the sides with a short, textured top. Sharp and easy to look after.' },
+  { k: 'textured-crop', n: 'Textured crop', tag: 'Easy to style', svc: 'Classic haircut', t: 'A short, choppy top with a soft fringe. Two minutes with a little clay and you are done.' },
+  { k: 'pompadour', n: 'Pompadour', tag: 'Statement', svc: 'Classic haircut', t: 'Height and volume swept up and back, with tight sides. Best with medium to thick hair.' },
+  { k: 'side-part', n: 'Side part', tag: 'Classic', svc: 'Classic haircut', t: 'A clean parting and a low taper. Smart for the office, a wedding or every day.' },
+  { k: 'buzz-cut', n: 'Buzz cut', tag: 'Low upkeep', svc: 'Head shave', t: 'Clippers all over for a clean, even length. Pairs well with a strong beard.' },
+  { k: 'curly-top', n: 'Curly top', tag: 'Natural texture', svc: 'Skin fade', t: 'Your curls kept long on top with a mid fade, shaped so they sit right as they grow.' }
+];
 const KIT = [
   ['chair', 'Barber chairs', 'Hydraulic, reclining and adjustable for every cut.'],
   ['station', 'Styling station', 'A lit mirror and product wall at every chair.'],
@@ -252,11 +261,44 @@ if (!reduced) document.querySelectorAll('.card').forEach(c => {
   c.onpointerleave = () => { c.style.transform = ''; };
 });
 
+/* ---------- style picker ---------- */
+const grid = $('styleGrid'), pvImg = $('pvImg'), pv = document.querySelector('.pv');
+let styleIdx = 0;
+grid.innerHTML = STYLES.map((x, i) => `<button type="button" role="radio" aria-checked="${!i}" data-i="${i}"${i ? ' tabindex="-1"' : ''}><img src="assets/styles/${x.k}.webp" alt="" loading="lazy" width="320" height="320"><span>${x.n}</span></button>`).join('');
+function showStyle(i, focus) {
+  styleIdx = i;
+  const x = STYLES[i];
+  [...grid.children].forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
+  if (focus) grid.children[i].focus();
+  const swap = () => { pvImg.src = `assets/styles/${x.k}.webp`; pvImg.alt = `Client with a ${x.n.toLowerCase()}`; pvImg.classList.remove('swap'); };
+  if (reduced) swap(); else { pvImg.classList.add('swap'); setTimeout(swap, 220); }
+  $('pvTag').textContent = x.tag;
+  $('pvName').textContent = x.n;
+  $('pvText').textContent = x.t;
+  const sv = flatSvc().find(f => f.name === x.svc);
+  $('pvTime').textContent = sv.dur;
+  $('pvPrice').textContent = rupee(sv.price);
+}
+grid.onclick = e => { const b = e.target.closest('button'); if (b) showStyle(+b.dataset.i); };
+grid.onkeydown = e => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!d) return; e.preventDefault(); showStyle((styleIdx + d + STYLES.length) % STYLES.length, true);
+};
+if (!reduced) {
+  pv.onpointermove = e => { const r = pv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; pv.style.transform = `rotateX(${-y * 8}deg) rotateY(${x * 10}deg)`; };
+  pv.onpointerleave = () => { pv.style.transform = ''; };
+}
+$('pvBook').addEventListener('click', () => {
+  const x = STYLES[styleIdx];
+  st.style = x.n; st.svc = flat.findIndex(f => f.name === x.svc); st.time = null;
+  $('fSvc').value = st.svc; $('done').classList.remove('show'); draw();
+});
+
 /* ---------- booking ---------- */
-const flat = SVC.flatMap(g => g.items.map(i => ({ name: i[0], dur: i[1], price: i[2] })));
+const flat = flatSvc();
 const BARBERS = ['Any barber', 'Arjun', 'Vikram', 'Sameer'];
 const TIMES = ['10:00', '10:45', '11:30', '12:15', '13:00', '14:30', '15:15', '16:00', '17:30', '18:15', '19:00', '20:00'];
-const st = { svc: 1, bar: 0, day: 0, time: null };
+const st = { svc: 1, bar: 0, day: 0, time: null, style: null };
 $('fSvc').innerHTML = flat.map((s, i) => `<option value="${i}">${s.name} · ${s.dur} · ${rupee(s.price)}</option>`).join('');
 $('fSvc').value = st.svc;
 const now = new Date();
@@ -270,18 +312,19 @@ function draw() {
   $('fBar').innerHTML = BARBERS.map((b, i) => chip(st.bar === i, b, i)).join('');
   $('fDay').innerHTML = days.map((d, i) => chip(st.day === i, `${i ? d.toLocaleDateString('en-IN', { weekday: 'short' }) : 'Today'}<small>${d.getDate()}</small>`, i)).join('');
   $('fTime').innerHTML = TIMES.map((t, i) => chip(st.time === i, t, i, taken(st.day, i, st.bar) || past(st.day, i))).join('');
-  const s = flat[st.svc], who = st.bar ? ` with ${BARBERS[st.bar]}` : '';
+  const s = flat[st.svc], who = (st.style ? ` (${st.style})` : '') + (st.bar ? ` with ${BARBERS[st.bar]}` : '');
   $('sumTxt').textContent = st.time === null ? `${s.name}${who} · choose a time` : `${s.name}${who} · ${longDay(days[st.day])}, ${TIMES[st.time]}`;
   $('sumPrice').textContent = rupee(s.price);
 }
 const pick = (el, key) => el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; st[key] = +b.dataset.i; if (key !== 'time') st.time = null; $('done').classList.remove('show'); draw(); };
 pick($('fBar'), 'bar'); pick($('fDay'), 'day'); pick($('fTime'), 'time');
-$('fSvc').onchange = () => { st.svc = +$('fSvc').value; draw(); };
+$('fSvc').onchange = () => { st.svc = +$('fSvc').value; st.style = null; draw(); };
 $('form').onsubmit = e => {
   e.preventDefault(); const d = $('done'); d.classList.add('show');
-  d.textContent = st.time === null ? 'Pick a time slot first.' : `Chair held: ${flat[st.svc].name}${st.bar ? ' with ' + BARBERS[st.bar] : ''}, ${longDay(days[st.day])} at ${TIMES[st.time]}. This is a demo, so no booking was sent.`;
+  d.textContent = st.time === null ? 'Pick a time slot first.' : `Chair held: ${flat[st.svc].name}${st.style ? ' (' + st.style + ')' : ''}${st.bar ? ' with ' + BARBERS[st.bar] : ''}, ${longDay(days[st.day])} at ${TIMES[st.time]}. This is a demo, so no booking was sent.`;
 };
 draw();
+showStyle(0);
 
 /* nav highlight */
 const navA = [...document.querySelectorAll('.links a')];
