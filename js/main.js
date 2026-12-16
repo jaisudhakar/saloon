@@ -227,7 +227,7 @@ const SVC = [
   { t: 'Haircuts', img: 'barber-scissors', items: [['Classic haircut', '30 min', 299], ['Skin fade', '45 min', 449], ['Kids’ cut', '25 min', 199], ['Head shave', '20 min', 249]] },
   { t: 'Beard and shave', img: 'trimmer', items: [['Beard trim and shape', '20 min', 199], ['Hot towel shave', '30 min', 299], ['Cut and beard combo', '50 min', 599], ['Moustache styling', '15 min', 99]] },
   { t: 'Hair care', img: 'shampoo-chair', items: [['Hair wash and style', '20 min', 149], ['Hair spa', '40 min', 699], ['Anti-dandruff treatment', '45 min', 899], ['Head massage', '20 min', 249]] },
-  { t: 'Colour and grooming', img: 'products', items: [['Hair colour', '60 min', 999], ['Beard colour', '30 min', 399], ['Charcoal face cleanup', '30 min', 499], ['Groom package', '120 min', 2499]] }
+  { t: 'Colour and grooming', img: 'products', items: [['Hair colour', '60 min', 999], ['Beard colour', '30 min', 399], ['Charcoal face cleanup', '30 min', 249], ['Groom package', '120 min', 2499]] }
 ];
 function flatSvc() { return SVC.flatMap(g => g.items.map(i => ({ name: i[0], dur: i[1], price: i[2] }))); }
 const STYLES = [
