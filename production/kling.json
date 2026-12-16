@@ -1,0 +1,19 @@
+{
+  "note": "Kling AI footage behind the scroll story. Frames are built with production/frames.py into media/<clip>/{720,1280}/NNN.webp.",
+  "clips": [
+    {"name": "door", "model": "kling-video-v2_6", "seconds": 5, "first_frame": "production/frames/door.jpg", "last_frame": "production/frames/interior.jpg", "frames": 84,
+     "prompt": "Glass double doors of the barbershop swing open and the camera glides inside to the empty barber chair."},
+    {"name": "sit", "model": "kling-video-v3_0_turbo", "seconds": 5, "first_frame": "production/frames/chair-barber.jpg", "frames": 72,
+     "prompt": "A customer walks in, sits in the chair, and the barber drapes the black cape over him."},
+    {"name": "cut", "model": "kling-video-v3_0_turbo", "seconds": 5, "first_frame": "video/cut-start.jpg", "frames": 60,
+     "prompt": "The barber cuts the client's hair with scissors and comb."},
+    {"name": "spray", "model": "kling-video-v3_0_turbo", "seconds": 5, "first_frame": "production/frames/style-start.jpg", "range": "0-2.33s", "frames": 36,
+     "prompt": "The barber mists and styles the hair, then a mirror check."},
+    {"name": "reveal", "source": "second half of the spray clip", "range": "2.42-5.04s", "frames": 44}
+  ],
+  "stills": {
+    "door.jpg": "kling-image-v4_0 text to image",
+    "interior.jpg": "kling-image-v4_0 text to image",
+    "chair-barber.jpg": "image_to_image from interior.jpg and barber-ref.jpg"
+  }
+}
