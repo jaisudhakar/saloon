@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crown Cuts barber studio</title>
-<meta name="claude:search" content="A demo website for a men's barbershop with a 3D animated hero: a barber with shears, a leather barber chair, a spinning barber pole and floating trimmer, dryer and grooming products at different depths that move with the mouse. Black and gold styling with services and prices, a visit walkthrough, the studio's kit and a working booking form. Like a premium hair-cutting salon landing page.">
+<meta name="claude:search" content="A demo website for a men's barbershop with a 3D animated hero: a Kling AI video of a barber with shears as the camera orbits him, with a spinning 3D barber pole and floating trimmer, dryer and grooming products in front that move with the mouse. Black and gold styling with services and prices, a visit walkthrough, the studio's kit and a working booking form. Like a premium hair-cutting salon landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -49,9 +49,14 @@ nav{position:fixed;inset:0 0 auto;height:var(--nav);z-index:30;display:flex;alig
 .facts span{font-size:14px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute)}
 #stage{position:relative;height:min(78vh,760px);min-height:420px}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;transition:opacity .6s;pointer-events:none}
-.tag{position:absolute;left:0;top:0;padding:5px 12px;border-radius:999px;background:#0d0c0bcc;border:1px solid var(--gold);color:var(--gold2);font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .4s;will-change:transform}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+#stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 40%;z-index:0;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+.feature{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);margin-bottom:28px;aspect-ratio:16/7;background:#15120f}
+.feature video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.feature span{position:absolute;left:18px;bottom:16px;padding:6px 12px;border-radius:999px;background:#0d0c0bcc;border:1px solid var(--gold);color:var(--gold2);font-size:13px;font-weight:700}
+@media(max-width:700px){.feature{aspect-ratio:4/3}}
+#load{position:absolute;inset:0;z-index:2;display:grid;place-items:center;color:var(--mute);font-size:15px;transition:opacity .6s;pointer-events:none}
+.tag{position:absolute;z-index:3;left:0;top:0;padding:5px 12px;border-radius:999px;background:#0d0c0bcc;border:1px solid var(--gold);color:var(--gold2);font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;transition:opacity .4s;will-change:transform}
 @media(max-width:900px){#home{grid-template-columns:minmax(0,1fr);min-height:auto}#stage{order:-1;height:52vh;min-height:340px;margin-inline:calc(-1*max(5vw,16px))}}
 
 /* services */
@@ -160,7 +165,7 @@ footer p{color:var(--mute);font-size:15px}
    </div>
    <p class="note">Sample studio: name, prices and times are placeholders for this demo.</p>
   </div>
-  <div id="stage" role="img" aria-label="3D scene of a barber with shears, a barber chair, a spinning barber pole and floating grooming tools"><div id="load">Setting up the studio…</div></div>
+  <div id="stage" role="img" aria-label="Animated barber with shears in a gold-lit barbershop, with a spinning 3D barber pole and floating grooming tools"><video id="heroVid" poster="video/hero-start.jpg" autoplay muted loop playsinline preload="auto"><source src="video/hero.webm" type="video/webm"><source src="video/hero.mp4" type="video/mp4"></video><div id="load">Setting up the studio…</div></div>
  </section>
 
  <section class="band" id="services" data-s="services">
@@ -180,6 +185,7 @@ footer p{color:var(--mute);font-size:15px}
     <h2>How your visit goes</h2>
     <p>About 45 minutes for a cut, from the chair to the final mirror check.</p>
    </div>
+   <div class="feature"><video poster="video/cut-start.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Barber cutting a client's hair"><source src="video/cut.webm" type="video/webm"><source src="video/cut.mp4" type="video/mp4"></video><span>The cut, start to finish</span></div>
    <div class="steps" id="steps"></div>
   </div>
  </section>
@@ -334,29 +340,36 @@ if(window.THREE){
  scene.environment=new T.PMREMGenerator(renderer).fromScene(envScene).texture;
 
  /* photo layers at different depths */
- const PLANES=[
+ const BACK=[
   {n:'station',h:3.6,p:[2.7,.55,-3.2],o:.5},
   {n:'chair',h:3.1,p:[1.55,-.35,-1.4],tag:'Barber chair'},
-   {n:'barber-scissors',h:3.9,p:[-.35,.05,.2]},
+  {n:'barber-scissors',h:3.9,p:[-.35,.05,.2]}
+ ];
+ const PLANES=[
   {n:'dryer',h:1.25,p:[-2.05,1.45,.9],float:1,tag:'Dryer'},
   {n:'trimmer',h:1.55,p:[2.25,.85,1.25],float:1,tag:'Trimmer'},
   {n:'products',h:1.6,p:[2.05,-1.35,1.3],float:.5}
  ];
  const loader=new T.TextureLoader();
  const meshes=[];let loaded=0;
- PLANES.forEach((d,i)=>loader.load(src(d.n),tex=>{
+ const addPlanes=(list,order)=>list.forEach((d,i)=>loader.load(src(d.n),tex=>{
   tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
   const a=tex.image.width/tex.image.height;
   const m=new T.Mesh(new T.PlaneGeometry(d.h*a,d.h),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0,depthWrite:false}));
-  m.renderOrder=i;m.userData={...d,base:new T.Vector3(...d.p),ph:i*1.3,born:clock.getElapsedTime()};
+  m.renderOrder=order+i;m.userData={...d,base:new T.Vector3(...d.p),ph:i*1.3,born:clock.getElapsedTime()};
   m.position.copy(m.userData.base);
   scene.add(m);meshes.push(m);
-  loaded++;load.textContent=`Setting up the studio… ${loaded} of ${PLANES.length}`;
-  if(loaded===PLANES.length){load.style.opacity=0;setTimeout(()=>load.remove(),700)}
- },undefined,()=>{load.textContent='Some images could not load.'}));
+  if(++loaded>=PLANES.length&&load.isConnected){load.style.opacity=0;setTimeout(()=>load.remove(),700)}
+ },undefined,()=>{}));
+ addPlanes(PLANES,10);
+ /* if the Kling video can't play, fall back to the photo layers */
+ const vid=$('heroVid');
+ const lastSrc=vid&&vid.querySelector('source:last-of-type');
+ if(lastSrc)lastSrc.addEventListener('error',()=>{vid.remove();addPlanes(BACK,0);glow.visible=true},{once:true});
+ if(vid&&still){vid.removeAttribute('autoplay');vid.pause()}
 
  /* 3D barber pole with moving stripes */
- const pole=new T.Group();pole.position.set(-2.55,-.15,-.6);scene.add(pole);
+ const pole=new T.Group();pole.position.set(-2.55,-.25,.5);scene.add(pole);
  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
  g.fillStyle='#f6f1ea';g.fillRect(0,0,256,256);
  const stripe=(c,off)=>{g.fillStyle=c;for(let k=-2;k<4;k++){const x=k*128+off;g.beginPath();g.moveTo(x,256);g.lineTo(x+40,256);g.lineTo(x+168,0);g.lineTo(x+128,0);g.fill()}};
@@ -376,6 +389,7 @@ if(window.THREE){
  const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');
  const rg=gx.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(240,180,80,.55)');rg.addColorStop(1,'rgba(240,180,80,0)');gx.fillStyle=rg;gx.fillRect(0,0,128,128);
  const glow=new T.Mesh(new T.PlaneGeometry(9,3.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),transparent:true,depthWrite:false}));glow.rotation.x=-Math.PI/2;glow.position.set(.4,-2.05,-.5);scene.add(glow);
+ glow.visible=!$('heroVid');
  const N=220,pos=new Float32Array(N*3);for(let i=0;i<N;i++)pos.set([(Math.random()-.5)*9,(Math.random()-.5)*5.5,(Math.random()-.5)*6-.5],i*3);
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
  const dust=new T.Points(pg,new T.PointsMaterial({color:0xf3d08a,size:.035,transparent:true,opacity:.85,depthWrite:false}));scene.add(dust);
